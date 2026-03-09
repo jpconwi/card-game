@@ -1,0 +1,1192 @@
+<!-- views/templates/index.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Unggoy-Ungguyan - With Sound Effects</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 10px;
+        }
+
+        .game-container {
+            max-width: 100%;
+            width: 100%;
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            overflow: hidden;
+            border: 2px solid gold;
+        }
+
+        .game-header {
+            background: linear-gradient(135deg, #8B4513 0%, #D2691E 100%);
+            color: gold;
+            padding: 10px;
+            text-align: center;
+            border-bottom: 2px solid gold;
+        }
+
+        .game-header h1 {
+            font-size: 1.8em;
+            margin-bottom: 5px;
+        }
+
+        .game-header p {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .sound-toggle {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0,0,0,0.5);
+            color: gold;
+            border: 1px solid gold;
+            border-radius: 20px;
+            padding: 5px 10px;
+            font-size: 0.8em;
+            cursor: pointer;
+        }
+
+        .game-content {
+            display: flex;
+            flex-direction: column;
+            padding: 10px;
+            gap: 10px;
+        }
+
+        .game-board {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .game-sidebar {
+            width: 100%;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            padding: 12px;
+            backdrop-filter: blur(10px);
+            border: 1px solid gold;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 5px;
+        }
+
+        /* Two discard piles side by side */
+        .discard-containers {
+            display: flex;
+            gap: 8px;
+            margin-top: 5px;
+        }
+
+        .discard-area {
+            flex: 1;
+            background: rgba(139,69,19,0.3);
+            border-radius: 12px;
+            padding: 8px;
+            border: 2px solid gold;
+            backdrop-filter: blur(10px);
+        }
+
+        .discard-area.player-discard {
+            background: rgba(0,100,0,0.2);
+            border-color: #00ff00;
+        }
+
+        .discard-area.ai-discard {
+            background: rgba(139,0,0,0.2);
+            border-color: #ff4444;
+        }
+
+        .discard-title {
+            color: gold;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .discard-pile {
+            display: flex;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            gap: 3px;
+            padding: 5px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 8px;
+            min-height: 60px;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .player-area {
+            background: rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 12px;
+            border: 2px solid gold;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s;
+        }
+
+        .player-area.active {
+            border-color: #00ff00;
+            box-shadow: 0 0 20px rgba(0,255,0,0.3);
+            background: rgba(255,255,255,0.2);
+        }
+
+        .player-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            color: white;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+
+        .player-name {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: gold;
+        }
+
+        .player-type {
+            background: linear-gradient(135deg, #8B4513 0%, #D2691E 100%);
+            color: gold;
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-size: 0.8em;
+            border: 1px solid gold;
+        }
+
+        .card-count {
+            font-size: 0.9em;
+            color: #fff;
+            background: rgba(0,0,0,0.3);
+            padding: 3px 8px;
+            border-radius: 15px;
+        }
+
+        .hand {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            min-height: 90px;
+            padding: 8px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 10px;
+            border: 1px solid gold;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .card {
+            width: 55px;
+            height: 75px;
+            background: white;
+            border-radius: 6px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            padding: 4px 2px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.3);
+            border: 1.5px solid #333;
+            position: relative;
+            animation: dealCard 0.3s ease-out;
+            touch-action: manipulation;
+        }
+
+        .card:active {
+            transform: scale(0.95);
+        }
+
+        .card.discard-card {
+            width: 35px;
+            height: 50px;
+            font-size: 0.7em;
+            flex-shrink: 0;
+        }
+
+        .card.ai-card {
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            border: 2px solid gold;
+            color: gold;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.5em;
+        }
+
+        .card.ai-card::before {
+            content: '?';
+            font-size: 1.5em;
+            color: gold;
+        }
+
+        .card .top-rank {
+            align-self: flex-start;
+            font-size: 0.9em;
+        }
+
+        .card .bottom-rank {
+            align-self: flex-end;
+            font-size: 0.9em;
+            transform: rotate(180deg);
+        }
+
+        .card .suit {
+            font-size: 1.5em;
+            margin: 2px 0;
+        }
+
+        .card.hearts, .card.diamonds {
+            color: #ff0000;
+        }
+
+        .card.spades, .card.clubs {
+            color: #000000;
+        }
+
+        .game-controls {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.9em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            flex: 1;
+            min-width: 120px;
+            touch-action: manipulation;
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #8B4513 0%, #D2691E 100%);
+            color: gold;
+            border: 1px solid gold;
+        }
+
+        .difficulty-selector {
+            padding: 10px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 8px;
+            border: 1px solid gold;
+            width: 100%;
+        }
+
+        .status-message {
+            padding: 10px;
+            border-radius: 8px;
+            margin: 8px 0;
+            text-align: center;
+            font-weight: bold;
+            font-size: 0.95em;
+            border: 2px solid;
+        }
+
+        .status-info {
+            background: rgba(0,0,255,0.2);
+            color: #00ffff;
+            border-color: #00ffff;
+        }
+
+        .status-success {
+            background: rgba(0,255,0,0.2);
+            color: #00ff00;
+            border-color: #00ff00;
+        }
+
+        .move-history {
+            max-height: 120px;
+            overflow-y: auto;
+            background: rgba(0,0,0,0.3);
+            border-radius: 8px;
+            padding: 8px;
+            font-size: 0.85em;
+        }
+
+        .move-item {
+            padding: 5px;
+            border-bottom: 1px solid gold;
+            color: white;
+        }
+
+        @media (min-width: 768px) {
+            .card {
+                width: 70px;
+                height: 100px;
+                font-size: 1.2em;
+            }
+
+            .card.discard-card {
+                width: 45px;
+                height: 65px;
+            }
+        }
+
+        @keyframes dealCard {
+            0% { transform: scale(0) rotate(-180deg); opacity: 0; }
+            100% { transform: scale(1) rotate(0); opacity: 1; }
+        }
+
+        .card.selected {
+            transform: translateY(-10px) scale(1.05);
+            box-shadow: 0 10px 20px rgba(255,215,0,0.5);
+            border: 2px solid gold;
+            z-index: 10;
+        }
+
+        .comparison-flash {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0,0,0,0.9);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 12px;
+            font-size: 1.2em;
+            font-weight: bold;
+            border: 2px solid gold;
+            z-index: 2000;
+            animation: flashPop 0.4s ease-out;
+            pointer-events: none;
+            text-align: center;
+            width: 80%;
+            max-width: 300px;
+        }
+
+        @keyframes flashPop {
+            0% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+            50% { transform: translate(-50%, -50%) scale(1.1); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+        }
+
+        .game-over {
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #8B0000 0%, #FF4500 100%);
+            border-radius: 12px;
+            border: 2px solid gold;
+            color: white;
+            animation: zoomIn 0.3s;
+        }
+
+        .secret-card-area {
+            background: rgba(0,0,0,0.3);
+            border-radius: 8px;
+            padding: 10px;
+            display: flex;
+            justify-content: center;
+            min-height: 70px;
+        }
+
+        .game-info {
+            background: rgba(0,0,0,0.3);
+            border-radius: 8px;
+            padding: 10px;
+            color: white;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="game-header">
+            <h1>🐒 UNGGOY-UNGGUYAN</h1>
+            <p>Tap any AI card to draw!</p>
+            <button class="sound-toggle" onclick="toggleSound()" id="soundToggle">🔊 Sound ON</button>
+        </div>
+
+        <div class="game-content">
+            <div class="game-board">
+                <!-- AI Player Area -->
+                <div class="player-area ai-area" id="ai-area">
+                    <div class="player-header">
+                        <span class="player-name">🤖 AI</span>
+                        <span class="player-type">Computer</span>
+                        <span class="card-count" id="ai-card-count">0</span>
+                    </div>
+                    <div class="hand" id="ai-hand"></div>
+                </div>
+
+                <!-- Human Player Area -->
+                <div class="player-area" id="human-area">
+                    <div class="player-header">
+                        <span class="player-name">👤 YOU</span>
+                        <span class="player-type">Player</span>
+                        <span class="card-count" id="human-card-count">0</span>
+                    </div>
+                    <div class="hand" id="human-hand"></div>
+                </div>
+
+                <!-- Separate Discard Piles -->
+                <div class="discard-containers">
+                    <!-- Player's Discard Pile -->
+                    <div class="discard-area player-discard">
+                        <div class="discard-title">
+                            <span>📦 YOUR DISCARDS</span>
+                            <span id="player-discard-count" style="color: #00ff00;">0</span>
+                        </div>
+                        <div class="discard-pile" id="player-discard-pile">
+                            <div style="color: gold; text-align: center; width: 100%;">Empty</div>
+                        </div>
+                    </div>
+
+                    <!-- AI's Discard Pile -->
+                    <div class="discard-area ai-discard">
+                        <div class="discard-title">
+                            <span>📦 AI DISCARDS</span>
+                            <span id="ai-discard-count" style="color: #ff4444;">0</span>
+                        </div>
+                        <div class="discard-pile" id="ai-discard-pile">
+                            <div style="color: gold; text-align: center; width: 100%;">Empty</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Game Controls -->
+                <div class="game-controls">
+                    <button class="btn btn-primary" onclick="newGame()">🆕 New Game</button>
+                    <div class="difficulty-selector">
+                        <label for="difficulty">AI:</label>
+                        <select id="difficulty" onchange="changeDifficulty()">
+                            <option value="easy">Easy</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="hard">Hard</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Status Message -->
+                <div id="status" class="status-message status-info">
+                    🎮 Tap any AI card to draw!
+                </div>
+
+                <!-- Game Over -->
+                <div id="game-over" class="game-over" style="display: none;"></div>
+            </div>
+
+            <div class="game-sidebar">
+                <div style="display: flex; gap: 10px; overflow-x: auto; padding: 5px 0;">
+                    <div style="min-width: 150px;">
+                        <h3 style="color: gold; font-size: 1em; margin-bottom: 5px;">📋 RECENT MOVES</h3>
+                        <div class="move-history" id="move-history"></div>
+                    </div>
+
+                    <div style="min-width: 120px;">
+                        <h3 style="color: gold; font-size: 1em; margin-bottom: 5px;">🎴 SECRET</h3>
+                        <div class="secret-card-area" id="secret-card">
+                            <div style="color: gold; text-align: center;">???</div>
+                        </div>
+                    </div>
+
+                    <div style="min-width: 150px;">
+                        <h3 style="color: gold; font-size: 1em; margin-bottom: 5px;">ℹ️ INFO</h3>
+                        <div class="game-info">
+                            <p>🎯 Turn: <span id="current-turn" style="color: gold;">Player</span></p>
+                            <p>🤖 AI: <span id="ai-thinking" style="color: gold;">Idle</span></p>
+                            <p>📊 Total: <span id="total-cards" style="color: gold;">0</span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="comparison-flash" style="display: none;"></div>
+
+    <script>
+        // Game state
+        let gameState = null;
+        let selectedAICard = null;
+        let isProcessing = false;
+
+        // Separate discard piles
+        let playerDiscardPile = [];
+        let aiDiscardPile = [];
+
+        // Sound settings
+        let soundEnabled = true;
+
+        // Audio contexts for sound generation
+        let audioContext = null;
+
+        // Initialize audio on first user interaction
+        function initAudio() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioContext.state === 'suspended') {
+                audioContext.resume();
+            }
+        }
+
+        // Play card draw sound
+        function playDrawSound() {
+            if (!soundEnabled) return;
+            initAudio();
+
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+
+            oscillator.type = 'sine';
+            oscillator.frequency.setValueAtTime(440, audioContext.currentTime);
+            oscillator.frequency.exponentialRampToValueAtTime(880, audioContext.currentTime + 0.1);
+
+            gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.2);
+
+            oscillator.start();
+            oscillator.stop(audioContext.currentTime + 0.2);
+        }
+
+        // Play pair match sound (happy)
+        function playMatchSound() {
+            if (!soundEnabled) return;
+            initAudio();
+
+            // Play a happy chord
+            const frequencies = [523.25, 659.25, 783.99]; // C, E, G
+
+            frequencies.forEach((freq, index) => {
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+
+                oscillator.type = 'triangle';
+                oscillator.frequency.value = freq;
+
+                gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3 + (index * 0.05));
+
+                oscillator.start(audioContext.currentTime + (index * 0.05));
+                oscillator.stop(audioContext.currentTime + 0.4 + (index * 0.05));
+            });
+        }
+
+        // Play no match sound (sad)
+        function playNoMatchSound() {
+            if (!soundEnabled) return;
+            initAudio();
+
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+
+            oscillator.type = 'sawtooth';
+            oscillator.frequency.setValueAtTime(440, audioContext.currentTime);
+            oscillator.frequency.exponentialRampToValueAtTime(220, audioContext.currentTime + 0.15);
+
+            gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+
+            oscillator.start();
+            oscillator.stop(audioContext.currentTime + 0.3);
+        }
+
+        // Play win sound
+        function playWinSound() {
+            if (!soundEnabled) return;
+            initAudio();
+
+            const frequencies = [523.25, 659.25, 783.99, 1046.50];
+
+            frequencies.forEach((freq, index) => {
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+
+                oscillator.type = 'sine';
+                oscillator.frequency.value = freq;
+
+                gainNode.gain.setValueAtTime(0.1, audioContext.currentTime + (index * 0.1));
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.2 + (index * 0.1));
+
+                oscillator.start(audioContext.currentTime + (index * 0.1));
+                oscillator.stop(audioContext.currentTime + 0.3 + (index * 0.1));
+            });
+        }
+
+        // Play lose sound
+        function playLoseSound() {
+            if (!soundEnabled) return;
+            initAudio();
+
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+
+            oscillator.type = 'sawtooth';
+            oscillator.frequency.setValueAtTime(220, audioContext.currentTime);
+            oscillator.frequency.exponentialRampToValueAtTime(110, audioContext.currentTime + 0.5);
+
+            gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.8);
+
+            oscillator.start();
+            oscillator.stop(audioContext.currentTime + 0.8);
+        }
+
+        // Toggle sound
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const toggleBtn = document.getElementById('soundToggle');
+            toggleBtn.innerHTML = soundEnabled ? '🔊 Sound ON' : '🔇 Sound OFF';
+
+            // Initialize audio on first enable
+            if (soundEnabled) {
+                initAudio();
+                playMatchSound(); // Test sound
+            }
+        }
+
+        // Card suit symbols
+        const suitSymbols = {
+            'Hearts': '♥',
+            'Diamonds': '♦',
+            'Clubs': '♣',
+            'Spades': '♠'
+        };
+
+        // Create card element
+        function createCardElement(card, isHidden = false, isSmall = false, cardIndex = null) {
+            const cardDiv = document.createElement('div');
+            cardDiv.className = `card ${isSmall ? 'discard-card' : ''}`;
+
+            if (isHidden) {
+                cardDiv.className = `card ai-card ${isSmall ? 'discard-card' : ''}`;
+
+                if (cardIndex !== null) {
+                    cardDiv.setAttribute('data-ai-card-index', cardIndex);
+                    cardDiv.ontouchstart = function(e) {
+                        e.preventDefault();
+                        if (!isProcessing && gameState && !gameState.game_over && gameState.current_player === 0) {
+                            selectAICard(this, cardIndex);
+                        }
+                    };
+                    cardDiv.onclick = function(e) {
+                        if (!isProcessing && gameState && !gameState.game_over && gameState.current_player === 0) {
+                            selectAICard(this, cardIndex);
+                        }
+                    };
+                }
+            } else {
+                if (card.suit === 'Hearts' || card.suit === 'Diamonds') {
+                    cardDiv.classList.add('hearts');
+                } else {
+                    cardDiv.classList.add('spades');
+                }
+
+                const rank = card.rank;
+                const suit = suitSymbols[card.suit];
+
+                cardDiv.innerHTML = `
+                    <div class="top-rank">${rank}</div>
+                    <div class="suit">${suit}</div>
+                    <div class="bottom-rank">${rank}</div>
+                `;
+            }
+
+            return cardDiv;
+        }
+
+        // Select AI card
+        function selectAICard(cardElement, cardIndex) {
+            if (selectedAICard) {
+                selectedAICard.classList.remove('selected');
+            }
+
+            cardElement.classList.add('selected');
+            selectedAICard = cardElement;
+
+            // Play draw sound
+            playDrawSound();
+
+            // Vibrate on mobile
+            if (window.navigator && window.navigator.vibrate) {
+                window.navigator.vibrate(10);
+            }
+
+            compareAndMove(cardIndex);
+        }
+
+        // Compare card and make move
+        function compareAndMove(aiCardIndex) {
+            if (!gameState || isProcessing) return;
+
+            const aiPlayer = gameState.players[1];
+            const humanPlayer = gameState.players[0];
+
+            if (!aiPlayer.hand || aiCardIndex >= aiPlayer.hand.length) return;
+
+            const drawnCard = aiPlayer.hand[aiCardIndex];
+            const humanCards = humanPlayer.hand;
+
+            // Check for match
+            let matchingCard = null;
+
+            for (let i = 0; i < humanCards.length; i++) {
+                if (humanCards[i].rank === drawnCard.rank) {
+                    matchingCard = humanCards[i];
+                    break;
+                }
+            }
+
+            // Show comparison flash
+            const flashDiv = document.createElement('div');
+            flashDiv.className = 'comparison-flash';
+
+            if (matchingCard) {
+                flashDiv.innerHTML = `✨ PAIR! ✨<br>${drawnCard.rank}${suitSymbols[drawnCard.suit]} + ${matchingCard.rank}${suitSymbols[matchingCard.suit]}`;
+                flashDiv.style.background = 'rgba(0,100,0,0.9)';
+                playMatchSound();
+            } else {
+                flashDiv.innerHTML = `❌ NO MATCH ❌<br>${drawnCard.rank}${suitSymbols[drawnCard.suit]}`;
+                flashDiv.style.background = 'rgba(139,0,0,0.9)';
+                playNoMatchSound();
+            }
+
+            document.body.appendChild(flashDiv);
+
+            setTimeout(() => {
+                flashDiv.remove();
+            }, 600);
+
+            // Make the move
+            makeMove(aiCardIndex);
+        }
+
+        // Make move
+        function makeMove(aiCardIndex) {
+            if (isProcessing) return;
+
+            isProcessing = true;
+
+            // Disable clicking during processing
+            document.querySelectorAll('.card.ai-card').forEach(card => {
+                card.style.pointerEvents = 'none';
+            });
+
+            fetch('/api/move', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    from_player: 1,
+                    card_index: aiCardIndex
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    if (selectedAICard) {
+                        selectedAICard.classList.add('selected');
+
+                        // Add to appropriate discard pile if pair was made
+                        if (data.move && data.move.pairs_discarded && data.move.pairs_discarded.length > 0) {
+                            data.move.pairs_discarded.forEach(cardStr => {
+                                const rank = cardStr.slice(0, -1);
+                                const suitCode = cardStr.slice(-1);
+                                const suitMap = {'H': 'Hearts', 'D': 'Diamonds', 'C': 'Clubs', 'S': 'Spades'};
+
+                                // Add to player's discard pile (since player made the pair)
+                                playerDiscardPile.push({
+                                    rank: rank,
+                                    suit: suitMap[suitCode] || 'Spades',
+                                    str: cardStr
+                                });
+                            });
+
+                            // Extra vibration for pair
+                            if (window.navigator && window.navigator.vibrate) {
+                                window.navigator.vibrate([50, 50, 50]);
+                            }
+                        }
+
+                        setTimeout(() => {
+                            gameState = data.game_state;
+                            updateUI();
+
+                            if (selectedAICard) {
+                                selectedAICard.classList.remove('selected');
+                                selectedAICard = null;
+                            }
+
+                            isProcessing = false;
+
+                            if (!gameState.game_over && gameState.current_player === 1) {
+                                showStatus('AI thinking...', 'info');
+                                document.getElementById('ai-thinking').innerHTML = '💭 Thinking';
+                                setTimeout(makeAIMove, 1200);
+                            } else {
+                                document.querySelectorAll('.card.ai-card').forEach(card => {
+                                    card.style.pointerEvents = 'auto';
+                                });
+                            }
+                        }, 400);
+                    }
+                } else {
+                    showStatus(data.error || 'Invalid move!', 'error');
+                    isProcessing = false;
+                    document.querySelectorAll('.card.ai-card').forEach(card => {
+                        card.style.pointerEvents = 'auto';
+                    });
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showStatus('Error making move', 'error');
+                isProcessing = false;
+                document.querySelectorAll('.card.ai-card').forEach(card => {
+                    card.style.pointerEvents = 'auto';
+                });
+            });
+        }
+
+        // Make AI move
+        function makeAIMove() {
+            fetch('/api/ai_move', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'}
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('ai-thinking').innerHTML = 'Idle';
+
+                if (data.success) {
+                    if (data.move && data.move.card_drawn) {
+                        const cardStr = data.move.card_drawn;
+                        showStatus(`AI drew ${cardStr}`, 'info');
+
+                        // Play AI draw sound (different pitch)
+                        if (soundEnabled) {
+                            initAudio();
+                            const oscillator = audioContext.createOscillator();
+                            const gainNode = audioContext.createGain();
+                            oscillator.connect(gainNode);
+                            gainNode.connect(audioContext.destination);
+                            oscillator.type = 'square';
+                            oscillator.frequency.setValueAtTime(330, audioContext.currentTime);
+                            oscillator.frequency.exponentialRampToValueAtTime(660, audioContext.currentTime + 0.1);
+                            gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+                            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.2);
+                            oscillator.start();
+                            oscillator.stop(audioContext.currentTime + 0.2);
+                        }
+
+                        if (data.move.pairs_discarded && data.move.pairs_discarded.length > 0) {
+                            data.move.pairs_discarded.forEach(cardStr => {
+                                const rank = cardStr.slice(0, -1);
+                                const suitCode = cardStr.slice(-1);
+                                const suitMap = {'H': 'Hearts', 'D': 'Diamonds', 'C': 'Clubs', 'S': 'Spades'};
+
+                                // Add to AI's discard pile
+                                aiDiscardPile.push({
+                                    rank: rank,
+                                    suit: suitMap[suitCode] || 'Spades',
+                                    str: cardStr
+                                });
+                            });
+
+                            showStatus('AI got a pair!', 'success');
+
+                            // Play AI pair sound
+                            if (soundEnabled) {
+                                initAudio();
+                                const frequencies = [392, 494, 587];
+                                frequencies.forEach((freq, index) => {
+                                    const oscillator = audioContext.createOscillator();
+                                    const gainNode = audioContext.createGain();
+                                    oscillator.connect(gainNode);
+                                    gainNode.connect(audioContext.destination);
+                                    oscillator.type = 'square';
+                                    oscillator.frequency.value = freq;
+                                    gainNode.gain.setValueAtTime(0.1, audioContext.currentTime + (index * 0.1));
+                                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.15 + (index * 0.1));
+                                    oscillator.start(audioContext.currentTime + (index * 0.1));
+                                    oscillator.stop(audioContext.currentTime + 0.25 + (index * 0.1));
+                                });
+                            }
+                        }
+                    }
+
+                    gameState = data.game_state;
+                    updateUI();
+
+                    document.querySelectorAll('.card.ai-card').forEach(card => {
+                        card.style.pointerEvents = 'auto';
+                    });
+                } else {
+                    showStatus('AI move failed', 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                document.getElementById('ai-thinking').innerHTML = 'Idle';
+                showStatus('Error in AI move', 'error');
+            });
+        }
+
+        // New game
+        function newGame() {
+            const difficulty = document.getElementById('difficulty').value;
+
+            // Clear separate discard piles
+            playerDiscardPile = [];
+            aiDiscardPile = [];
+
+            showStatus('Starting game...', 'info');
+
+            fetch('/api/new_game', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({difficulty: difficulty})
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    gameState = data.game_state;
+                    updateUI();
+                    showStatus('Tap any AI card!', 'success');
+                    isProcessing = false;
+                    selectedAICard = null;
+
+                    // Play start sound
+                    if (soundEnabled) {
+                        initAudio();
+                        const oscillator = audioContext.createOscillator();
+                        const gainNode = audioContext.createGain();
+                        oscillator.connect(gainNode);
+                        gainNode.connect(audioContext.destination);
+                        oscillator.type = 'sine';
+                        oscillator.frequency.setValueAtTime(523.25, audioContext.currentTime);
+                        oscillator.frequency.exponentialRampToValueAtTime(1046.50, audioContext.currentTime + 0.2);
+                        gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+                        gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+                        oscillator.start();
+                        oscillator.stop(audioContext.currentTime + 0.3);
+                    }
+                } else {
+                    showStatus(data.error || 'Failed to start', 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showStatus('Error starting game', 'error');
+            });
+        }
+
+        // Update UI
+        function updateUI() {
+            if (!gameState) return;
+
+            const totalCards = gameState.players.reduce((sum, p) => sum + p.hand_size, 0);
+            document.getElementById('total-cards').innerText = totalCards;
+
+            // Human player
+            const humanPlayer = gameState.players[0];
+            document.getElementById('human-card-count').innerText = humanPlayer.hand_size;
+
+            const humanHand = document.getElementById('human-hand');
+            humanHand.innerHTML = '';
+
+            if (humanPlayer.hand && humanPlayer.hand.length > 0) {
+                humanPlayer.hand.forEach((card, index) => {
+                    const cardEl = createCardElement(card, false, false, index);
+                    humanHand.appendChild(cardEl);
+                });
+            }
+
+            // AI player
+            const aiPlayer = gameState.players[1];
+            document.getElementById('ai-card-count').innerText = aiPlayer.hand_size;
+
+            const aiHand = document.getElementById('ai-hand');
+            aiHand.innerHTML = '';
+
+            if (aiPlayer.hand && aiPlayer.hand.length > 0) {
+                aiPlayer.hand.forEach((card, index) => {
+                    const cardEl = createCardElement(null, true, false, index);
+                    aiHand.appendChild(cardEl);
+                });
+            }
+
+            // Player's discard pile
+            const playerDiscardEl = document.getElementById('player-discard-pile');
+            playerDiscardEl.innerHTML = '';
+            document.getElementById('player-discard-count').innerText = playerDiscardPile.length;
+
+            if (playerDiscardPile.length > 0) {
+                const recentPlayerDiscards = playerDiscardPile.slice(-12);
+                recentPlayerDiscards.forEach(card => {
+                    const cardEl = createCardElement(card, false, true);
+                    playerDiscardEl.appendChild(cardEl);
+                });
+            } else {
+                playerDiscardEl.innerHTML = '<div style="color: gold; text-align: center; width: 100%;">Empty</div>';
+            }
+
+            // AI's discard pile
+            const aiDiscardEl = document.getElementById('ai-discard-pile');
+            aiDiscardEl.innerHTML = '';
+            document.getElementById('ai-discard-count').innerText = aiDiscardPile.length;
+
+            if (aiDiscardPile.length > 0) {
+                const recentAIDiscards = aiDiscardPile.slice(-12);
+                recentAIDiscards.forEach(card => {
+                    const cardEl = createCardElement(card, false, true);
+                    aiDiscardEl.appendChild(cardEl);
+                });
+            } else {
+                aiDiscardEl.innerHTML = '<div style="color: gold; text-align: center; width: 100%;">Empty</div>';
+            }
+
+            // Active player
+            if (gameState.current_player === 0) {
+                document.getElementById('human-area').classList.add('active');
+                document.getElementById('ai-area').classList.add('active');
+                document.getElementById('current-turn').innerHTML = 'YOUR TURN';
+
+                document.querySelectorAll('.card.ai-card').forEach(card => {
+                    card.style.pointerEvents = 'auto';
+                });
+            } else {
+                document.getElementById('human-area').classList.remove('active');
+                document.getElementById('ai-area').classList.remove('active');
+                document.getElementById('current-turn').innerHTML = 'AI TURN';
+
+                document.querySelectorAll('.card.ai-card').forEach(card => {
+                    card.style.pointerEvents = 'none';
+                });
+            }
+
+            // Move history
+            const historyEl = document.getElementById('move-history');
+            historyEl.innerHTML = '';
+
+            if (gameState.move_history && gameState.move_history.length > 0) {
+                gameState.move_history.slice().reverse().slice(0, 3).forEach((move, index) => {
+                    const moveEl = document.createElement('div');
+                    moveEl.className = 'move-item';
+
+                    let playerText = move.from_player === 0 ? 'You' : 'AI';
+                    let actionText = move.pairs_discarded && move.pairs_discarded.length > 0 ?
+                        `drew ${move.card_drawn} ✨` : `drew ${move.card_drawn}`;
+
+                    moveEl.innerHTML = `<strong>${playerText}</strong> ${actionText}`;
+                    historyEl.appendChild(moveEl);
+                });
+            }
+
+            // Game over
+            if (gameState.game_over) {
+                const unggoy = gameState.players.find(p => p.is_unggoy);
+
+                const gameOverEl = document.getElementById('game-over');
+                gameOverEl.style.display = 'block';
+
+                let message = '';
+                if (unggoy.player_type === 'human') {
+                    message = '🐒 YOU LOST! (You are the Unggoy)';
+                    playLoseSound();
+                } else {
+                    message = '🎉 YOU WIN! AI is the Unggoy!';
+                    playWinSound();
+                }
+
+                gameOverEl.innerHTML = `
+                    <h2>GAME OVER!</h2>
+                    <p style="font-size: 1.1em; margin: 10px 0;">${message}</p>
+                    <p>Secret: <span style="color: gold;">${gameState.secret_card}</span></p>
+                    <button class="btn btn-primary" onclick="newGame()" style="margin-top: 10px;">Play Again</button>
+                `;
+
+                // Secret card
+                const secretEl = document.getElementById('secret-card');
+                secretEl.innerHTML = '';
+
+                if (gameState.secret_card) {
+                    const secretStr = gameState.secret_card;
+                    const rank = secretStr.slice(0, -1);
+                    const suitCode = secretStr.slice(-1);
+                    const suitMap = {'H': 'Hearts', 'D': 'Diamonds', 'C': 'Clubs', 'S': 'Spades'};
+
+                    const secretCard = {
+                        rank: rank,
+                        suit: suitMap[suitCode] || 'Spades'
+                    };
+
+                    const cardEl = createCardElement(secretCard, false, false);
+                    secretEl.appendChild(cardEl);
+                }
+            }
+        }
+
+        function showStatus(message, type) {
+            const statusEl = document.getElementById('status');
+            statusEl.innerText = message;
+            statusEl.className = 'status-message status-' + type;
+        }
+
+        function changeDifficulty() {
+            showStatus('Difficulty changes next game', 'info');
+        }
+
+        // Initialize on load
+        window.onload = function() {
+            newGame();
+            // Initialize audio on first user interaction
+            document.body.addEventListener('touchstart', initAudio, { once: true });
+            document.body.addEventListener('click', initAudio, { once: true });
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+# requirements.txt
+Flask==2.3.2
+mysql-connector-python==8.1.0
+numpy==1.24.3
